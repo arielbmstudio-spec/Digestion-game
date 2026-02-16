@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>משימת הפיצוח: מערכת העיכול</title>
+    <style>
+        :root {
+            --primary-color: #4CAF50; /* ירוק */
+            --secondary-color: #2196F3; /* כחול */
+            --wrong-color: #f44336; /* אדום */
+            --bg-color: #f0f4f8;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            color: #333;
+        }
+
+        .game-container {
+            background-color: #fff;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            padding: 30px;
+            width: 90%;
+            max-width: 600px;
+            text-align: center;
+        }
+
+        h1 {
+            color: var(--secondary-color);
+            margin-bottom: 10px;
+        }
+
+        .score-board {
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            color: #666;
+        }
+
+        #score {
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .question-box {
+            font-size: 1.5em;
+            margin-bottom: 30px;
+            font-weight: bold;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .option-btn {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            padding: 15px 20px;
+            font-size: 1.1em;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.1s, background-color 0.2s;
+            box-shadow: 0 4px #0d6fb9;
+        }
+
+        .option-btn:hover {
+            background-color: #1976D2;
+            transform: translateY(-2px);
+        }
+
+        .option-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px #0d6fb9;
+        }
+
+        .option-btn.correct {
+            background-color: var(--primary-color) !important;
+            box-shadow: 0 4px #2e7d32 !important;
+        }
+
+        .option-btn.wrong {
+            background-color: var(--wrong-color) !important;
+            box-shadow: 0 4px #c62828 !important;
+        }
+
+        #feedback {
+            margin-top: 25px;
+            font-size: 1.2em;
+            min-height: 1.4em;
+            font-weight: bold;
+        }
+
+        #next-btn {
+            margin-top: 20px;
+            padding: 10px 30px;
+            font-size: 1.2em;
+            background-color: #FF9800;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            display: none; /* מוסתר בהתחלה */
+        }
+        
+        #next-btn:hover {
+             background-color: #e68a00;
+        }
+
+        /* התאמה למובייל */
+        @media (max-width: 480px) {
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🕵️‍♂️ משימת הפיצוח: מערכת העיכול</h1>
+    
+    <div class="game-container">
+        <div class="score-board">ניקוד: <span id="score">0</span></div>
+        
+        <div id="quiz-content">
+            <div class="question-box" id="question-text">
+                השאלה תיטען כאן...
+            </div>
+            
+            <div class="options-grid" id="options-container">
+                </div>
+        </div>
+
+        <div id="feedback"></div>
+        <button id="next-btn" onclick="nextQuestion()">לשאלה הבאה ⬅️</button>
+    </div>
+
+    <script>
+        // מאגר השאלות מבוסס על החומר שסיפקת
+        const questions = [
+            {
+                question: "מהו הסדר הנכון של מעבר המזון מרגע הכניסה ועד היציאה?",
+                options: [
+                    "פה > קיבה > ושט > מעי דק",
+                    "פה > ושט > קיבה > מעי דק > מעי גס",
+                    "ושט > פה > קיבה > מעי גס"
+                ],
+                correctIndex: 1,
+                feedback: "נכון מאוד! זה המסלול המדויק."
+            },
+            {
+                question: "לפי הסיכום, איזה סוג פירוק מתרחש בקיבה? 🥩",
+                options: [
+                    "רק פירוק מכני (שרירים)",
+                    "רק פירוק כימי (חומצות)",
+                    "גם פירוק מכני וגם כימי"
+                ],
+                correctIndex: 2,
+                feedback: "בול פגיעה! הקיבה גם מועכת (מכני) וגם ממיסה בחומצה (כימי)."
+            },
+            {
+                question: "כאשר השיניים חותכות את המזון בפה, זהו פירוק... 🦷",
+                options: [
+                    "מכני",
+                    "כימי",
+                    "חשמלי"
+                ],
+                correctIndex: 0,
+                feedback: "מעולה! פעולה פיזית של חיתוך או מעיכה היא פירוק מכני."
+            },
+            {
+                question: "איפה מתבצעת ספיגת המזון המפורק אל תוך הדם? 🩸",
+                options: [
+                    "בקיבה",
+                    "במעי הגס",
+                    "במעי הדק"
+                ],
+                correctIndex: 2,
+                feedback: "תשובה נכונה! המעי הדק הוא תחנת הספיגה הראשית לדם."
+            },
+            {
+                question: "מה תפקיד המעי הגס? 💩",
+                options: [
+                    "לפרק חלבונים",
+                    "לספוג מים וליצור פסולת",
+                    "להעביר את האוכל לקיבה"
+                ],
+                correctIndex: 1,
+                feedback: "נכון! הוא סופג את הנוזלים שנשארו ומכין את מה שמיותר ליציאה."
+            }
+        ];
+
+        let currentQuestion = 0;
+        let score = 0;
+        let canClick = true;
+
+        const questionTextElement = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackElement = document.getElementById('feedback');
+        const scoreElement = document.getElementById('score');
+        const nextBtn = document.getElementById('next-btn');
+        const quizContent = document.getElementById('quiz-content');
+
+        function loadQuestion() {
+            const q = questions[currentQuestion];
+            questionTextElement.textContent = q.question;
+            optionsContainer.innerHTML = '';
+            feedbackElement.textContent = '';
+            feedbackElement.style.color = '#333';
+            nextBtn.style.display = 'none';
+            canClick = true;
+
+            q.options.forEach((option, index) => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.classList.add('option-btn');
+                button.onclick = () => checkAnswer(index, button);
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function checkAnswer(selectedIndex, selectedButton) {
+            if (!canClick) return;
+            canClick = false;
+
+            const correctIndex = questions[currentQuestion].correctIndex;
+            const buttons = optionsContainer.getElementsByClassName('option-btn');
+
+            if (selectedIndex === correctIndex) {
+                // תשובה נכונה
+                selectedButton.classList.add('correct');
+                score += 10;
+                scoreElement.textContent = score;
+                feedbackElement.textContent = "🎉 " + questions[currentQuestion].feedback;
+                feedbackElement.style.color = 'var(--primary-color)';
+            } else {
+                // תשובה שגויה
+                selectedButton.classList.add('wrong');
+                buttons[correctIndex].classList.add('correct'); // הצג את התשובה הנכונה
+                feedbackElement.textContent = "אופס, לא הפעם. התשובה הנכונה מסומנת בירוק.";
+                feedbackElement.style.color = 'var(--wrong-color)';
+            }
+
+            nextBtn.style.display = 'inline-block';
+        }
+
+        function nextQuestion() {
+            currentQuestion++;
+            if (currentQuestion < questions.length) {
+                loadQuestion();
+            } else {
+                endGame();
+            }
+        }
+
+        function endGame() {
+            quizContent.innerHTML = `
+                <h2>כל הכבוד בלש! סיימת את המשימה.</h2>
+                <p>הציון הסופי שלך הוא:</p>
+                <div style="font-size: 3em; color: var(--secondary-color); font-weight: bold;">${score} / 50</div>
+                <p>${score === 50 ? 'מושלם! אתה אלוף העיכול!' : 'עבודה טובה מאוד! מוזמן לנסות שוב כדי להגיע למושלם.'}</p>
+            `;
+            feedbackElement.textContent = '';
+            nextBtn.style.display = 'none';
+        }
+
+        // התחלת המשחק בטעינת הדף
+        loadQuestion();
+
+    </script>
+</body>
+</html>
